@@ -43,4 +43,4 @@ Sadece iki ucundan basit mesnetli kirişler içindir. Konsol ve sürekli kiriş,
 
 ## Geliştirme
 
-Burhan Yılmaz tarafından yapay zeka desteğiyle (Claude) geliştirildi.
+Burhan Yılmaz tarafından yapay zeka desteğiyle geliştirildi.
