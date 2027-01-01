@@ -1,0 +1,388 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kiriş Hesaplayıcı</title>
+<style>
+:root {
+  --zemin: #eef2f5; --kagit: #ffffff; --murekkep: #14293d; --soluk: #5b6f80;
+  --cizgi: #cfd9e1; --izgara: #e6ecf1; --kesme: #1f6fb2; --moment: #c2452d; --yuk: #8a5a00;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --zemin: #0f1a24; --kagit: #172633; --murekkep: #e8eff5; --soluk: #9db0c0;
+    --cizgi: #33475a; --izgara: #223545; --kesme: #6bb2ec; --moment: #f08a72; --yuk: #e5b454;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--zemin); color: var(--murekkep);
+  font: 16px/1.5 system-ui, "Segoe UI", Roboto, sans-serif; }
+.sayfa { max-width: 1120px; margin: 0 auto; padding: 24px 16px 40px; }
+header { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-bottom: 20px; }
+h1 { font-size: 28px; line-height: 1.2; margin: 0 0 4px; }
+h2 { font-size: 16px; margin: 0 0 10px; }
+header p, footer p { margin: 0; color: var(--soluk); }
+button { font: inherit; color: var(--murekkep); background: var(--kagit); border: 1px solid var(--cizgi);
+  border-radius: 6px; padding: 8px 12px; cursor: pointer; }
+button:hover { border-color: var(--murekkep); }
+button:focus-visible, input:focus-visible { outline: 2px solid var(--kesme); outline-offset: 1px; }
+.duzen { display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 20px; align-items: start; }
+.kutu { background: var(--kagit); border: 1px solid var(--cizgi); border-radius: 8px; padding: 16px; }
+label { display: block; font-size: 14px; color: var(--soluk); }
+input { display: block; width: 100%; min-width: 0; margin-top: 2px; padding: 7px 9px; font: inherit;
+  color: var(--murekkep); background: var(--zemin); border: 1px solid var(--cizgi); border-radius: 6px; }
+input[aria-invalid="true"] { border-color: var(--moment); }
+.yuk { border-top: 1px solid var(--cizgi); margin-top: 14px; padding-top: 12px; }
+.yukbas { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; font-weight: 600; }
+.yukbas button { padding: 3px 9px; font-size: 14px; font-weight: 400; }
+.alanlar { display: flex; gap: 8px; align-items: flex-end; }
+.alanlar label { flex: 1; min-width: 0; }
+.ekle { display: flex; gap: 8px; margin-top: 16px; }
+.ekle button { flex: 1; }
+#hata { color: var(--moment); margin: 12px 0 0; font-size: 15px; }
+#hata:empty { display: none; }
+.sonuclar { display: grid; grid-template-columns: repeat(3, 1fr); margin-bottom: 20px; }
+.sonuc + .sonuc { border-left: 1px solid var(--cizgi); padding-left: 16px; }
+.sonuc span { color: var(--soluk); font-size: 14px; display: block; }
+.sonuc strong { font-size: 28px; line-height: 1.25; font-variant-numeric: tabular-nums; }
+.sonuc small { font-size: 15px; color: var(--soluk); }
+.cizim + .cizim { margin-top: 18px; }
+svg { display: block; width: 100%; touch-action: pan-y; }
+svg text { font: 13px system-ui, "Segoe UI", Roboto, sans-serif; fill: var(--soluk); }
+svg .etiket { fill: var(--murekkep); font-weight: 600; paint-order: stroke; stroke: var(--kagit); stroke-width: 4px; }
+#okuma { min-height: 24px; margin: 12px 0 0; color: var(--soluk); font-size: 15px; font-variant-numeric: tabular-nums; }
+footer { margin-top: 24px; font-size: 14px; }
+footer p + p { margin-top: 6px; }
+@media (max-width: 820px) { .duzen { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 480px) {
+  h1 { font-size: 24px; }
+  .sonuc strong { font-size: 21px; }
+  .sonuc small { display: block; }
+  .sonuc + .sonuc { padding-left: 10px; }
+}
+</style>
+</head>
+<body>
+<div class="sayfa">
+  <header>
+    <div><h1 data-m="baslik"></h1><p data-m="alt"></p></div>
+    <button id="dil" type="button"></button>
+  </header>
+  <div class="duzen">
+    <section class="kutu">
+      <label><span data-m="aciklik"></span><input id="L" inputmode="decimal" autocomplete="off"></label>
+      <div id="yukler"></div>
+      <div class="ekle">
+        <button type="button" id="ekleT" data-m="ekleT"></button>
+        <button type="button" id="ekleY" data-m="ekleY"></button>
+      </div>
+      <p id="hata" role="alert"></p>
+    </section>
+    <section class="kutu">
+      <div class="sonuclar">
+        <div class="sonuc"><span data-m="RA"></span><strong id="RA"></strong> <small>kN</small></div>
+        <div class="sonuc"><span data-m="RB"></span><strong id="RB"></strong> <small>kN</small></div>
+        <div class="sonuc"><span data-m="Mmax"></span><strong id="M"></strong> <small id="Mx"></small></div>
+      </div>
+      <div class="cizim"><h2 data-m="kiris"></h2><div id="cKiris"></div></div>
+      <div class="cizim"><h2 data-m="kesme"></h2><div id="cKesme"></div></div>
+      <div class="cizim"><h2 data-m="moment"></h2><div id="cMoment"></div></div>
+      <p id="okuma"></p>
+    </section>
+  </div>
+  <footer>
+    <p data-m="sinir"></p>
+    <p data-m="yapan"></p>
+  </footer>
+</div>
+
+<script>
+// ---------- Hesap (kiris.py ile aynı yöntem) ----------
+// Yükler: {tip:"T", P, a} tekil, {tip:"Y", w, a, b} yayılı. Aşağı yön pozitif.
+
+function tepkiler(L, yukler) {
+  let toplam = 0, momentA = 0;
+  for (const y of yukler) {
+    const F = y.tip === "T" ? y.P : y.w * (y.b - y.a);      // bileşke
+    const kol = y.tip === "T" ? y.a : (y.a + y.b) / 2;      // A noktasına uzaklık
+    toplam += F;
+    momentA += F * kol;
+  }
+  const RB = momentA / L;                                   // A'ya göre moment dengesi
+  return { RA: toplam - RB, RB };                           // düşey denge
+}
+
+function kesme(L, yukler, x) {                              // kesitin hemen sağı
+  let V = tepkiler(L, yukler).RA;
+  for (const y of yukler) {
+    if (y.tip === "T") { if (x >= y.a) V -= y.P; }
+    else V -= y.w * (Math.min(Math.max(x, y.a), y.b) - y.a);
+  }
+  return V;
+}
+
+function moment(L, yukler, x) {
+  let M = tepkiler(L, yukler).RA * x;
+  for (const y of yukler) {
+    if (x <= y.a) continue;
+    if (y.tip === "T") M -= y.P * (x - y.a);
+    else {
+      const u = Math.min(x, y.b) - y.a;                     // yükün solda kalan boyu
+      M -= y.w * u * (x - y.a - u / 2);
+    }
+  }
+  return M;
+}
+
+function parcalar(L, yukler) {                              // yüklerin değiştiği aralıklar
+  const n = new Set([0, L]);
+  for (const y of yukler) { n.add(y.a); if (y.tip === "Y") n.add(y.b); }
+  const s = [...n].sort((p, q) => p - q);
+  return s.slice(1).map((x2, i) => {
+    const x1 = s[i];
+    const w = yukler.reduce((t, y) => t + (y.tip === "Y" && y.a <= x1 && x2 <= y.b ? y.w : 0), 0);
+    const V1 = kesme(L, yukler, x1);
+    return { x1, x2, w, V1, V2: V1 - w * (x2 - x1) };
+  });
+}
+
+function maxMoment(L, yukler) {                             // yük noktaları ve V = 0 yerleri
+  const adaylar = [0, L];
+  for (const p of parcalar(L, yukler)) {
+    adaylar.push(p.x1);
+    if (p.w !== 0) {
+      const x0 = p.x1 + p.V1 / p.w;
+      if (x0 > p.x1 && x0 < p.x2) adaylar.push(x0);
+    }
+  }
+  let x = 0;
+  for (const a of adaylar) if (Math.abs(moment(L, yukler, a)) > Math.abs(moment(L, yukler, x)) + 1e-12) x = a;
+  return { M: moment(L, yukler, x), x };
+}
+
+// ---------- Arayüz ----------
+const METIN = {
+  tr: {
+    baslik: "Kiriş Hesaplayıcı", alt: "Basit mesnetli kirişte tepkiler, kesme kuvveti ve moment",
+    dil: "English", aciklik: "Açıklık L (m)", ekleT: "+ Tekil yük", ekleY: "+ Yayılı yük",
+    T: "Tekil yük", Y: "Yayılı yük", sil: "Sil", P: "P (kN)", a: "Konum (m)", w: "w (kN/m)",
+    bas: "Başlangıç (m)", bit: "Bitiş (m)", RA: "Sol mesnet RA", RB: "Sağ mesnet RB", Mmax: "En büyük moment",
+    kiris: "Kiriş ve yükler", kesme: "Kesme kuvveti V (kN)", moment: "Eğilme momenti M (kNm)",
+    ipucu: "Bir kesitteki değerleri görmek için diyagramın üzerinde gez.",
+    hL: "Açıklık sıfırdan büyük bir sayı olmalı.",
+    hSayi: n => `${n}. yükte eksik veya hatalı sayı var.`,
+    hT: n => `${n}. yük kirişin dışında kalıyor.`,
+    hY: n => `${n}. yükte başlangıç bitişten küçük olmalı ve yük kirişin içinde kalmalı.`,
+    sinir: "Moment çekme tarafına çizilir. Eğitim amaçlıdır, sehim ve kesit tahkiki yapmaz.",
+    yapan: "Burhan Yılmaz, İTÜ İnşaat Mühendisliği. Yapay zeka desteğiyle geliştirildi."
+  },
+  en: {
+    baslik: "Beam Calculator", alt: "Reactions, shear force and bending moment of a simply supported beam",
+    dil: "Türkçe", aciklik: "Span L (m)", ekleT: "+ Point load", ekleY: "+ Distributed load",
+    T: "Point load", Y: "Distributed load", sil: "Remove", P: "P (kN)", a: "Position (m)", w: "w (kN/m)",
+    bas: "Start (m)", bit: "End (m)", RA: "Left reaction RA", RB: "Right reaction RB", Mmax: "Maximum moment",
+    kiris: "Beam and loads", kesme: "Shear force V (kN)", moment: "Bending moment M (kNm)",
+    ipucu: "Move over a diagram to read the values at a section.",
+    hL: "The span must be a number greater than zero.",
+    hSayi: n => `Load ${n} has a missing or invalid number.`,
+    hT: n => `Load ${n} is outside the beam.`,
+    hY: n => `Load ${n} must start before it ends and stay on the beam.`,
+    sinir: "Moment is drawn on the tension side. For learning only: no deflection or section checks.",
+    yapan: "Burhan Yılmaz, Civil Engineering, Istanbul Technical University. Built with AI assistance."
+  }
+};
+
+const el = id => document.getElementById(id);
+let dil = (navigator.language || "tr").startsWith("tr") ? "tr" : "en";
+let L = "6";
+let girdi = [{ tip: "T", P: "10", a: "2" }, { tip: "Y", w: "4", a: "0", b: "6" }];
+let durum = null;                                           // son geçerli {L, yukler}
+
+const sayi = s => { const t = String(s).trim().replace(",", "."); return t === "" ? NaN : Number(t); };
+const yaz = (v, h = 2) => {
+  const r = Math.abs(v) < 0.5 * 10 ** -h ? 0 : v;
+  return r.toLocaleString(dil === "tr" ? "tr-TR" : "en-GB", { minimumFractionDigits: h, maximumFractionDigits: h });
+};
+const kisa = v => v.toLocaleString(dil === "tr" ? "tr-TR" : "en-GB", { maximumFractionDigits: 2 });
+
+function formuCiz() {
+  const m = METIN[dil];
+  document.documentElement.lang = dil;
+  document.title = m.baslik;
+  document.querySelectorAll("[data-m]").forEach(e => { e.textContent = m[e.dataset.m]; });
+  el("dil").textContent = m.dil;
+  el("L").value = L;
+  el("yukler").replaceChildren(...girdi.map((y, i) => {
+    const kutu = document.createElement("div");
+    kutu.className = "yuk";
+    const bas = document.createElement("div");
+    bas.className = "yukbas";
+    const ad = document.createElement("span");
+    ad.textContent = `${i + 1}. ${m[y.tip]}`;
+    const sil = document.createElement("button");
+    sil.type = "button";
+    sil.textContent = m.sil;
+    sil.onclick = () => { girdi.splice(i, 1); formuCiz(); guncelle(); };
+    bas.append(ad, sil);
+    const alanlar = document.createElement("div");
+    alanlar.className = "alanlar";
+    const liste = y.tip === "T" ? [["P", m.P], ["a", m.a]] : [["w", m.w], ["a", m.bas], ["b", m.bit]];
+    for (const [anahtar, yazi] of liste) {
+      const et = document.createElement("label");
+      const inp = document.createElement("input");
+      inp.inputMode = "decimal";
+      inp.autocomplete = "off";
+      inp.value = y[anahtar];
+      inp.oninput = () => { y[anahtar] = inp.value; guncelle(); };
+      et.append(yazi, inp);
+      alanlar.append(et);
+    }
+    kutu.append(bas, alanlar);
+    return kutu;
+  }));
+}
+
+function oku() {                                            // girdileri kontrol eder
+  const m = METIN[dil], uz = sayi(L);
+  if (!(uz > 0 && isFinite(uz))) return { hata: m.hL };
+  const yukler = [];
+  for (const [i, y] of girdi.entries()) {
+    const a = sayi(y.a);
+    if (y.tip === "T") {
+      const P = sayi(y.P);
+      if (!isFinite(P) || !isFinite(a)) return { hata: m.hSayi(i + 1) };
+      if (a < 0 || a > uz) return { hata: m.hT(i + 1) };
+      yukler.push({ tip: "T", P, a });
+    } else {
+      const w = sayi(y.w), b = sayi(y.b);
+      if (![w, a, b].every(isFinite)) return { hata: m.hSayi(i + 1) };
+      if (a < 0 || a >= b || b > uz) return { hata: m.hY(i + 1) };
+      yukler.push({ tip: "Y", w, a, b });
+    }
+  }
+  return { L: uz, yukler };
+}
+
+function guncelle() {
+  const s = oku();
+  el("hata").textContent = s.hata || "";
+  el("L").setAttribute("aria-invalid", String(!(sayi(L) > 0)));
+  if (s.hata) {
+    durum = null;
+    for (const id of ["RA", "RB", "M"]) el(id).textContent = "–";
+    el("Mx").textContent = "kNm";
+    for (const id of ["cKiris", "cKesme", "cMoment"]) el(id).replaceChildren();
+    el("okuma").textContent = "";
+    return;
+  }
+  durum = s;
+  const { RA, RB } = tepkiler(s.L, s.yukler), mx = maxMoment(s.L, s.yukler);
+  el("RA").textContent = yaz(RA);
+  el("RB").textContent = yaz(RB);
+  el("M").textContent = yaz(mx.M);
+  el("Mx").textContent = `kNm (x = ${yaz(mx.x)} m)`;
+  ciz();
+}
+
+const SOL = 52, SAG = 20;
+function ciz() {
+  if (!durum) return;
+  const { L, yukler } = durum;
+  const W = Math.max(280, el("cKiris").clientWidth);
+  const X = x => SOL + x / L * (W - SOL - SAG);
+  const par = parcalar(L, yukler), mx = maxMoment(L, yukler);
+  el("cKiris").innerHTML = kirisSvg(W, X, L, yukler);
+
+  const V = par.flatMap(p => [[p.x1, p.V1], [p.x2, p.V2]]);
+  const M = par.flatMap(p => Array.from({ length: 41 }, (_, i) => {
+    const x = p.x1 + (p.x2 - p.x1) * i / 40;
+    return [x, moment(L, yukler, x)];
+  }));
+  el("cKesme").innerHTML = diyagram(W, X, L, V, "var(--kesme)", false, null);
+  el("cMoment").innerHTML = diyagram(W, X, L, M, "var(--moment)", true, mx);
+  el("okuma").textContent = METIN[dil].ipucu;
+}
+
+function kirisSvg(W, X, L, yukler) {
+  const yay = yukler.filter(y => y.tip === "Y"), tek = yukler.filter(y => y.tip === "T");
+  const KAT = 36, by = 24 + yay.length * KAT + (tek.length ? 44 : 0) + 6;
+  const ok = (x, y1, y2, yukari, kalin) => {                // y1 üst uç, y2 alt uç
+    const u = yukari ? y1 : y2, s = yukari ? 7 : -7;
+    return `<path d="M${x} ${y1}V${y2}M${x - 4} ${u + s}L${x} ${u}L${x + 4} ${u + s}" fill="none" stroke="var(--yuk)" stroke-width="${kalin}"/>`;
+  };
+  let s = "", yazilar = "";
+  yay.forEach((y, i) => {
+    const alt = by - 5 - i * KAT, ust = alt - 26, x1 = X(y.a), x2 = X(y.b);
+    s += `<rect x="${x1}" y="${ust}" width="${x2 - x1}" height="26" fill="var(--yuk)" opacity=".12"/>`;
+    s += `<path d="M${x1} ${y.w < 0 ? alt : ust}H${x2}" stroke="var(--yuk)" stroke-width="1.5"/>`;
+    const n = Math.max(1, Math.round((x2 - x1) / 30));
+    for (let k = 0; k <= n; k++) s += ok(x1 + (x2 - x1) * k / n, ust, alt, y.w < 0, 1.2);
+    yazilar += `<text class="etiket" x="${(x1 + x2) / 2}" y="${ust + 17}" text-anchor="middle">${kisa(Math.abs(y.w))} kN/m</text>`;
+  });
+  for (const y of tek) {
+    const x = X(y.a), yaka = x > W - 70 ? "end" : x < 70 ? "start" : "middle";
+    s += ok(x, 22, by - 5, y.P < 0, 2.4);
+    s += `<text class="etiket" x="${x}" y="15" text-anchor="${yaka}">${kisa(Math.abs(y.P))} kN</text>`;
+  }
+  s += yazilar;                                             // yazılar okların üstünde kalsın
+  const a = X(0), b = X(L);
+  s += `<rect x="${a}" y="${by - 4}" width="${b - a}" height="8" fill="var(--murekkep)"/>`;
+  s += `<path d="M${a} ${by + 4}l-10 17h20z" fill="var(--kagit)" stroke="var(--murekkep)" stroke-width="2"/>`;
+  s += `<circle cx="${b}" cy="${by + 12}" r="7" fill="var(--kagit)" stroke="var(--murekkep)" stroke-width="2"/>`;
+  s += `<path d="M${a - 15} ${by + 22}h30M${b - 15} ${by + 22}h30" stroke="var(--murekkep)" stroke-width="2"/>`;
+  s += `<text class="etiket" x="${a + 20}" y="${by + 21}">A</text><text class="etiket" x="${b - 20}" y="${by + 21}" text-anchor="end">B</text>`;
+  s += `<text x="${(a + b) / 2}" y="${by + 21}" text-anchor="middle">L = ${kisa(L)} m</text>`;
+  return `<svg viewBox="0 0 ${W} ${by + 28}" role="img" aria-label="${METIN[dil].kiris}">${s}</svg>`;
+}
+
+function diyagram(W, X, L, nokta, renk, ters, tepe) {
+  const H = 190, ust = 18, alt = H - 26;
+  let min = Math.min(0, ...nokta.map(n => n[1])), max = Math.max(0, ...nokta.map(n => n[1]));
+  if (max - min < 1e-9) max = min + 1;
+  const Y = v => { const o = (v - min) / (max - min); return ters ? ust + o * (alt - ust) : alt - o * (alt - ust); };
+  const adim = a => { const k = 10 ** Math.floor(Math.log10(a)); return [1, 2, 5, 10].map(c => c * k).find(c => c >= a * 0.999); };
+  let s = "";
+  const dy = adim((max - min) / 4), dx = adim(L / (W < 420 ? 4 : 8));
+  for (let v = Math.ceil(min / dy - 1e-9) * dy; v <= max + dy * 1e-6; v += dy)
+    s += `<path d="M${SOL} ${Y(v)}H${W - SAG}" stroke="var(--izgara)"/><text x="${SOL - 8}" y="${Y(v) + 4}" text-anchor="end">${kisa(Math.abs(v) < dy * 1e-6 ? 0 : v)}</text>`;
+  for (let x = 0; x <= L * 1.000001; x += dx)
+    s += `<path d="M${X(x)} ${ust}V${alt}" stroke="var(--izgara)"/><text x="${X(x)}" y="${H - 7}" text-anchor="middle">${kisa(x)}</text>`;
+  const yol = nokta.map(n => `${X(n[0]).toFixed(2)} ${Y(n[1]).toFixed(2)}`).join("L");
+  s += `<path d="M${X(0)} ${Y(0)}L${yol}L${X(L)} ${Y(0)}Z" fill="${renk}" opacity=".16"/>`;
+  s += `<path d="M${X(0)} ${Y(0)}L${yol}L${X(L)} ${Y(0)}" fill="none" stroke="${renk}" stroke-width="2.2" stroke-linejoin="round"/>`;
+  s += `<path d="M${SOL} ${Y(0)}H${W - SAG}" stroke="var(--murekkep)" stroke-width="1.5"/>`;
+  if (tepe && Math.abs(tepe.M) > 1e-9) {
+    const ty = Y(tepe.M) + (Y(tepe.M) > Y(0) ? -10 : 18);
+    s += `<circle cx="${X(tepe.x)}" cy="${Y(tepe.M)}" r="4.5" fill="${renk}"/><text class="etiket" x="${X(tepe.x)}" y="${ty}" text-anchor="middle">${yaz(tepe.M)}</text>`;
+  }
+  s += `<path class="imlec" d="M0 ${ust}V${alt}" stroke="var(--murekkep)" stroke-dasharray="4 3" visibility="hidden"/>`;
+  return `<svg viewBox="0 0 ${W} ${H}" role="img">${s}</svg>`;
+}
+
+function gez(e) {                                           // imlecin altındaki kesit
+  if (!durum) return;
+  const k = e.currentTarget.getBoundingClientRect(), { L, yukler } = durum;
+  const W = Math.max(280, k.width), ic = W - SOL - SAG;
+  const x = Math.min(L, Math.max(0, ((e.clientX - k.left) * W / k.width - SOL) / ic * L));
+  document.querySelectorAll(".imlec").forEach(c => {
+    c.setAttribute("transform", `translate(${SOL + x / L * ic} 0)`);
+    c.setAttribute("visibility", "visible");
+  });
+  el("okuma").textContent = `x = ${yaz(x)} m   V = ${yaz(kesme(L, yukler, x))} kN   M = ${yaz(moment(L, yukler, x))} kNm`;
+}
+for (const id of ["cKesme", "cMoment"]) {
+  el(id).addEventListener("pointermove", gez);
+  el(id).addEventListener("pointerdown", gez);
+}
+
+el("L").oninput = e => { L = e.target.value; guncelle(); };
+el("dil").onclick = () => { dil = dil === "tr" ? "en" : "tr"; formuCiz(); guncelle(); };
+el("ekleT").onclick = () => { const u = sayi(L); girdi.push({ tip: "T", P: "10", a: String(u > 0 ? u / 2 : 0) }); formuCiz(); guncelle(); };
+el("ekleY").onclick = () => { girdi.push({ tip: "Y", w: "5", a: "0", b: String(L) }); formuCiz(); guncelle(); };
+addEventListener("resize", ciz);
+formuCiz();
+guncelle();
+</script>
+</body>
+</html>
