@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 380" font-family="sans-serif" font-size="14">
+<rect width="700" height="380" fill="#fff"/>
+<text x="50" y="22" font-weight="bold">Kesme kuvveti V (kN)</text>
+<path d="M50 110V35.3L250 67.3V107.3L650 171.3V110Z" fill="#1f6fb2" fill-opacity=".16" stroke="#1f6fb2" stroke-width="2"/>
+<path d="M50 110H650M50 240H650" stroke="#14293d" stroke-width="1.5"/>
+<text x="56" y="50">18.67</text><text x="646" y="190" text-anchor="end">-15.33</text>
+<text x="50" y="228" font-weight="bold">Moment M (kNm)</text>
+<path d="M50 240.0L100 275.3L150 306.7L200 334.0L250 357.3L300 356.7L350 352.0L400 343.3L450 330.7L500 314.0L550 293.3L600 268.7L650 240.0Z" fill="#c2452d" fill-opacity=".16" stroke="#c2452d" stroke-width="2"/>
+<circle cx="267" cy="357.6" r="4" fill="#c2452d"/><text x="267" y="375" text-anchor="middle">Mmax = 29.39 (x = 2.17 m)</text>
+</svg>
